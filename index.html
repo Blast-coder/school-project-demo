@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phantom Wallet Demo</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(90, 130, 255, 0.25), transparent 35%),
+        radial-gradient(circle at top right, rgba(47, 214, 147, 0.18), transparent 35%),
+        linear-gradient(180deg, #0b1020, #0a142a);
+      color: #eef3ff;
+      display: flex;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 430px;
+      min-height: 820px;
+      border-radius: 34px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .app {
+      padding-bottom: 90px;
+      min-height: 820px;
+    }
+
+    .topbar {
+      padding: 18px 16px 12px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kicker {
+      color: #a8b3d2;
+      font-size: 12px;
+    }
+
+    .title {
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-weight: 900;
+    }
+
+    .page {
+      display: none;
+      padding: 0 14px 18px;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 26px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .hero {
+      padding: 35px 16px 12px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .hero p {
+      color: #a8b3d2;
+      margin-top: 8px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    input,
+    select {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.20);
+      color: white;
+      outline: none;
+      font-size: 15px;
+    }
+
+    .field {
+      margin-top: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.10);
+      color: white;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, rgba(94, 141, 255, 0.28), rgba(67, 206, 162, 0.18));
+    }
+
+    .balance-label {
+      color: #a8b3d2;
+      font-size: 12px;
+    }
+
+    .balance-value {
+      font-size: 30px;
+      font-weight: 950;
+      margin-top: 3px;
+    }
+
+    .subrow {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .subrow b {
+      font-size: 13px;
+    }
+
+    .subrow span {
+      color: #a8b3d2;
+      font-size: 12px;
+    }
+
+    .amt {
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .mono {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quick {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .action {
+      padding: 10px 6px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .icon {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .action-title {
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .action-sub {
+      font-size: 10px;
+      color: #a8b3d2;
+    }
+
+    .section-title {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .ghost {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+      padding: 8px 11px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .row {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      flex: 0 0 auto;
+      font-weight: 900;
+      font-size: 12px;
+    }
+
+    .row-title {
+      min-width: 0;
+    }
+
+    .row-title .name {
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .row-title .meta {
+      color: #a8b3d2;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .neg {
+      color: #ff8b8b;
+    }
+
+    .pos {
+      color: #b8ffd7;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 4px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      margin-top: 12px;
+    }
+
+    .tab {
+      border: none;
+      border-radius: 14px;
+      padding: 11px;
+      cursor: pointer;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 900;
+    }
+
+    .tab.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+    }
+
+    .spending-bar {
+      width: 75px;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+    }
+
+    .spending-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 10px 12px 14px;
+      background: rgba(10, 16, 32, 0.78);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .navbtn {
+      padding: 10px 6px;
+      border-radius: 18px;
+      text-align: center;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.80);
+    }
+
+    .navbtn.active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .navicon {
+      font-size: 18px;
+    }
+
+    .navtxt {
+      font-size: 11px;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    .demo-note {
+      font-size: 11px;
+      color: #a8b3d2;
+      margin-top: 10px;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="phone">
+    <div class="app">
+      <div class="topbar" id="topbar">
+        <div>
+          <div class="kicker" id="kicker">Home</div>
+          <div class="title" id="pageTitle">Phantom</div>
+        </div>
+        <div class="avatar" id="avatar">NW</div>
+      </div>
+
+      <div class="page active" id="loginPage">
+        <div class="hero">
+          <h1>Phantom Wallet</h1>
+          <p>Access your online wallet.</p>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label>Name</label>
+            <input id="nameInput" type="text" placeholder="Enter your name" />
+          </div>
+
+          <div class="field">
+            <label>Password</label>
+            <input type="password" placeholder="••••••••" />
+          </div>
+
+          <button class="btn primary" onclick="login()">Connect</button>
+          <div class="demo-note">
+            Demo interface for a personal project. Not connected to any real bank or wallet.
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="homePage">
+        <div class="card">
+          <div class="balance-label">Total balance</div>
+          <div class="balance-value mono" id="totalBalance">$0.00</div>
+
+          <div class="subrow">
+            <div>
+              <b>Main account</b><br />
+              <span class="mono">•• 1024</span>
+            </div>
+            <div class="amt mono" id="mainBalance">$0.00</div>
+          </div>
+
+          <div class="subrow">
+            <div>
+              <b>Savings</b><br />
+              <span class="mono">•• 8841</span>
+            </div>
+            <div class="amt mono" id="savingsBalance">$0.00</div>
+          </div>
+
+          <div class="quick">
+            <div class="action" onclick="goPage('transfer')">
+              <div class="icon">⇄</div>
+              <div class="action-title">Transfer</div>
+              <div class="action-sub">Accounts</div>
+            </div>
+
+            <div class="action">
+              <div class="icon">↑</div>
+              <div class="action-title">Send</div>
+              <div class="action-sub">Address</div>
+            </div>
+
+            <div class="action">
+              <div class="icon">↓</div>
+              <div class="action-title">Receive</div>
+              <div class="action-sub">QR code</div>
+            </div>
+
+            <div class="action" onclick="goPage('history')">
+              <div class="icon">≡</div>
+              <div class="action-title">History</div>
+              <div class="action-sub">Spending</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <h2>Recent activity</h2>
+          <button class="ghost" onclick="goPage('history')">View all</button>
+        </div>
+
+        <div id="recentList"></div>
+      </div>
+
+      <div class="page" id="historyPage">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:950;">History</div>
+              <div style="font-size:12px; color:#a8b3d2; margin-top:4px;">Transactions & spending</div>
+            </div>
+            <button class="ghost">Export</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:950;">Spending</div>
+          <div style="font-size:12px; color:#a8b3d2; margin-top:4px;">
+            Select Monthly or Yearly, then choose a year.
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" id="monthlyTab" onclick="setSpendingView('monthly')">Monthly</button>
+            <button class="tab" id="yearlyTab" onclick="setSpendingView('yearly')">Yearly</button>
+          </div>
+
+          <div class="field">
+            <label>Year</label>
+            <select id="yearSelect" onchange="renderSpending()">
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+            </select>
+          </div>
+
+          <div class="subrow">
+            <div>
+              <b id="spendingTitle">Monthly spending</b><br />
+              <span id="spendingSubtitle">Selected year: 2026</span>
+            </div>
+            <div class="amt mono" id="spendingTotal">$0.00</div>
+          </div>
+
+          <div id="spendingList"></div>
+        </div>
+
+        <div class="section-title">
+          <h2>Transactions</h2>
+          <button class="ghost">Filter</button>
+        </div>
+
+        <div id="txList"></div>
+      </div>
+
+      <div class="page" id="transferPage">
+        <div class="card">
+          <div style="font-weight:950;">Transfer</div>
+          <div style="font-size:12px; color:#a8b3d2; margin-top:4px;">Between accounts</div>
+
+          <div class="field">
+            <label>From</label>
+            <select id="fromAccount">
+              <option value="main">Main account</option>
+              <option value="savings">Savings</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>To</label>
+            <select id="toAccount">
+              <option value="savings">Savings</option>
+              <option value="main">Main account</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Amount</label>
+            <input id="amountInput" placeholder="Example: 250.00" />
+          </div>
+
+          <button class="btn primary" onclick="makeTransfer()">Confirm</button>
+        </div>
+      </div>
+
+      <div class="page" id="profilePage">
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="avatar" id="avatarBig">NW</div>
+            <div>
+              <div style="font-weight:950;" id="profileName">User</div>
+              <div style="font-size:12px; color:#a8b3d2;">Profile</div>
+            </div>
+          </div>
+
+          <div class="subrow">
+            <div>
+              <b>Total</b><br />
+              <span>All accounts</span>
+            </div>
+            <div class="amt mono" id="profileTotal">$0.00</div>
+          </div>
+
+          <button class="btn" onclick="logout()">Log out</button>
+        </div>
+      </div>
+
+      <div class="nav" id="nav">
+        <div class="navbtn active" id="navHome" onclick="goPage('home')">
+          <div class="navicon">⌂</div>
+          <div class="navtxt">Home</div>
+        </div>
+
+        <div class="navbtn" id="navHistory" onclick="goPage('history')">
+          <div class="navicon">≡</div>
+          <div class="navtxt">History</div>
+        </div>
+
+        <div class="navbtn" id="navTransfer" onclick="goPage('transfer')">
+          <div class="navicon">⇄</div>
+          <div class="navtxt">Transfer</div>
+        </div>
+
+        <div class="navbtn" id="navProfile" onclick="goPage('profile')">
+          <div class="navicon">☺</div>
+          <div class="navtxt">Profile</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      loggedIn: false,
+      userName: "User",
+      mainCents: 48967030,
+      savingsCents: 5049630,
+      spendingView: "monthly",
+      transactions: [
+        { name: "Expense", date: "2026-05-13", kind: "Debit", amountCents: -41872, icon: "↘" },
+        { name: "Expense", date: "2026-05-09", kind: "Debit", amountCents: -129960, icon: "↘" },
+        { name: "Incoming", date: "2026-05-04", kind: "Credit", amountCents: 250000, icon: "↓" },
+        { name: "Withdrawal", date: "2026-04-27", kind: "Debit", amountCents: -20000, icon: "🏧" },
+        { name: "Expense", date: "2026-04-21", kind: "Debit", amountCents: -400000, icon: "↘" }
+      ]
+    };
+
+    const spendingData = {
+      "2026": {
+        totalCents: 5093037,
+        months: [
+          ["January", 725392],
+          ["February", 1364458],
+          ["March", 1538192],
+          ["April", 1487263],
+          ["May", 567732],
+          ["June", 0],
+          ["July", 0],
+          ["August", 0],
+          ["September", 0],
+          ["October", 0],
+          ["November", 0],
+          ["December", 0]
+        ]
+      },
+      "2025": {
+        totalCents: 1874291,
+        months: [
+          ["January", 0],
+          ["February", 0],
+          ["March", 0],
+          ["April", 0],
+          ["May", 0],
+          ["June", 124850],
+          ["July", 219375],
+          ["August", 284180],
+          ["September", 302742],
+          ["October", 358926],
+          ["November", 419565],
+          ["December", 166653]
+        ]
+      },
+      "2024": {
+        totalCents: 0,
+        months: [
+          ["January", 0],
+          ["February", 0],
+          ["March", 0],
+          ["April", 0],
+          ["May", 0],
+          ["June", 0],
+          ["July", 0],
+          ["August", 0],
+          ["September", 0],
+          ["October", 0],
+          ["November", 0],
+          ["December", 0]
+        ]
+      },
+      "2023": {
+        totalCents: 0,
+        months: [
+          ["January", 0],
+          ["February", 0],
+          ["March", 0],
+          ["April", 0],
+          ["May", 0],
+          ["June", 0],
+          ["July", 0],
+          ["August", 0],
+          ["September", 0],
+          ["October", 0],
+          ["November", 0],
+          ["December", 0]
+        ]
+      }
+    };
+
+    function money(cents) {
+      return new Intl.NumberFormat("en-CA", {
+        style: "currency",
+        currency: "CAD",
+        minimumFractionDigits: 2
+      }).format(cents / 100);
+    }
+
+    function totalCents() {
+      return state.mainCents + state.savingsCents;
+    }
+
+    function login() {
+      const input = document.getElementById("nameInput").value.trim();
+      state.userName = input || "User";
+
+      const initials = getInitials(state.userName);
+
+      document.getElementById("avatar").textContent = initials;
+      document.getElementById("avatarBig").textContent = initials;
+      document.getElementById("profileName").textContent = state.userName;
+
+      state.loggedIn = true;
+
+      document.getElementById("topbar").style.display = "flex";
+      document.getElementById("nav").style.display = "grid";
+
+      goPage("home");
+      render();
+    }
+
+    function logout() {
+      state.loggedIn = false;
+      document.getElementById("topbar").style.display = "none";
+      document.getElementById("nav").style.display = "none";
+      showOnly("loginPage");
+    }
+
+    function getInitials(name) {
+      const parts = name.split(" ").filter(Boolean);
+      if (parts.length === 0) return "NW";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function showOnly(pageId) {
+      const pages = ["loginPage", "homePage", "historyPage", "transferPage", "profilePage"];
+      pages.forEach(function(id) {
+        document.getElementById(id).classList.toggle("active", id === pageId);
+      });
+    }
+
+    function goPage(page) {
+      if (!state.loggedIn) return;
+
+      showOnly(page + "Page");
+
+      document.getElementById("navHome").classList.toggle("active", page === "home");
+      document.getElementById("navHistory").classList.toggle("active", page === "history");
+      document.getElementById("navTransfer").classList.toggle("active", page === "transfer");
+      document.getElementById("navProfile").classList.toggle("active", page === "profile");
+
+      const kicker = document.getElementById("kicker");
+      const pageTitle = document.getElementById("pageTitle");
+
+      if (page === "home") {
+        kicker.textContent = "Home";
+        pageTitle.textContent = "Phantom";
+      }
+
+      if (page === "history") {
+        kicker.textContent = "History";
+        pageTitle.textContent = "Spending";
+        renderSpending();
+      }
+
+      if (page === "transfer") {
+        kicker.textContent = "Transfer";
+        pageTitle.textContent = "Between accounts";
+      }
+
+      if (page === "profile") {
+        kicker.textContent = "Profile";
+        pageTitle.textContent = state.userName;
+      }
+
+      render();
+    }
+
+    function render() {
+      document.getElementById("totalBalance").textContent = money(totalCents());
+      document.getElementById("mainBalance").textContent = money(state.mainCents);
+      document.getElementById("savingsBalance").textContent = money(state.savingsCents);
+      document.getElementById("profileTotal").textContent = money(totalCents());
+
+      renderTransactions();
+      renderSpending();
+    }
+
+    function renderTransactions() {
+      const recentList = document.getElementById("recentList");
+      const txList = document.getElementById("txList");
+
+      recentList.innerHTML = state.transactions.slice(0, 4).map(transactionHTML).join("");
+      txList.innerHTML = state.transactions.map(transactionHTML).join("");
+    }
+
+    function transactionHTML(tx) {
+      const isNegative = tx.amountCents < 0;
+      const sign = isNegative ? "-" : "+";
+      const amount = Math.abs(tx.amountCents);
+
+      return `
+        <div class="row">
+          <div class="row-left">
+            <div class="badge">${tx.icon}</div>
+            <div class="row-title">
+              <div class="name">${tx.name}</div>
+              <div class="meta">${tx.date} • ${tx.kind}</div>
+            </div>
+          </div>
+          <div class="amt mono ${isNegative ? "neg" : "pos"}">${sign} ${money(amount)}</div>
+        </div>
+      `;
+    }
+
+    function setSpendingView(view) {
+      state.spendingView = view;
+      renderSpending();
+    }
+
+    function renderSpending() {
+      const yearSelect = document.getElementById("yearSelect");
+      if (!yearSelect) return;
+
+      const year = yearSelect.value;
+      const data = spendingData[year];
+
+      document.getElementById("monthlyTab").classList.toggle("active", state.spendingView === "monthly");
+      document.getElementById("yearlyTab").classList.toggle("active", state.spendingView === "yearly");
+
+      document.getElementById("spendingTitle").textContent =
+        state.spendingView === "monthly" ? "Monthly spending" : "Yearly spending";
+
+      document.getElementById("spendingSubtitle").textContent = "Selected year: " + year;
+      document.getElementById("spendingTotal").textContent = money(data.totalCents);
+
+      if (state.spendingView === "monthly") {
+        renderMonthly(data);
+      } else {
+        renderYearly();
+      }
+    }
+
+    function renderMonthly(data) {
+      const list = document.getElementById("spendingList");
+      const max = Math.max(...data.months.map(function(item) {
+        return item[1];
+      }), 1);
+
+      list.innerHTML = data.months.map(function(item) {
+        const month = item[0];
+        const value = item[1];
+        const width = value === 0 ? 0 : Math.max(6, Math.round((value / max) * 100));
+
+        return `
+          <div class="row">
+            <div class="row-left">
+              <div class="badge">${month.slice(0, 3)}</div>
+              <div class="row-title">
+                <div class="name">${month}</div>
+                <div class="meta">${value === 0 ? "No spending" : "Spent this month"}</div>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="spending-bar">
+                <div class="spending-fill" style="width:${width}%"></div>
+              </div>
+              <div class="amt mono">${money(value)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderYearly() {
+      const list = document.getElementById("spendingList");
+      const years = ["2026", "2025", "2024", "2023"];
+
+      const max = Math.max(...years.map(function(year) {
+        return spendingData[year].totalCents;
+      }), 1);
+
+      list.innerHTML = years.map(function(year) {
+        const value = spendingData[year].totalCents;
+        const width = value === 0 ? 0 : Math.max(6, Math.round((value / max) * 100));
+
+        return `
+          <div class="row">
+            <div class="row-left">
+              <div class="badge">${year}</div>
+              <div class="row-title">
+                <div class="name">${year}</div>
+                <div class="meta">${value === 0 ? "No account activity" : "Total spent"}</div>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="spending-bar">
+                <div class="spending-fill" style="width:${width}%"></div>
+              </div>
+              <div class="amt mono">${money(value)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function makeTransfer() {
+      const from = document.getElementById("fromAccount").value;
+      const to = document.getElementById("toAccount").value;
+      const amountRaw = document.getElementById("amountInput").value.replace(",", ".").trim();
+      const amount = Math.round(Number(amountRaw) * 100);
+
+      if (!amount || amount <= 0 || from === to) return;
+
+      if (from === "main" && amount <= state.mainCents) {
+        state.mainCents -= amount;
+        state.savingsCents += amount;
+      } else if (from === "savings" && amount <= state.savingsCents) {
+        state.savingsCents -= amount;
+        state.mainCents += amount;
+      } else {
+        return;
+      }
+
+      state.transactions.unshift({
+        name: "Transfer",
+        date: new Date().toISOString().slice(0, 10),
+        kind: "Debit",
+        amountCents: -amount,
+        icon: "⇄"
+      });
+
+      document.getElementById("amountInput").value = "";
+      render();
+      goPage("home");
+    }
+
+    render();
+  </script>
+</body>
+</html>
